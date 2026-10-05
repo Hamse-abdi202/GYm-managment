@@ -1,6 +1,6 @@
 import { Api, DEFAULT_ERROR_MSG } from "@/lib/api";
-import type { Iloginresponse, ILoginresponse } from "@/types/login";
-import type { IUser, Otprequist } from "@/types/otp";
+import type { Iloginresponse, ILoginresponse, IwhoamiResponse } from "@/types/login";
+import type { IotpResponse, IUser, Otprequist } from "@/types/otp";
 import { AxiosError } from "axios";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -31,15 +31,18 @@ export const useLoginStore = create<Loginstore>()(
       Refeshtoken: "",
       user: null,
 
-      logout: () =>
+      logout: () => {
         set({
+          isloading: false,
+          isError: false,
+          Errormsg: "",
+          issuccess: false,
           Accesstoken: "",
           Refeshtoken: "",
           user: null,
-          issuccess: false,
-        }),
+        });
+      },
 
-      // LOGIN
       loging: async (reqdata) => {
         set({
           isloading: true,
@@ -50,37 +53,30 @@ export const useLoginStore = create<Loginstore>()(
 
         try {
           const response = await Api.post("/user/login", reqdata);
-
           const data: Iloginresponse = response.data;
 
           set({
             isloading: false,
             isError: false,
             issuccess: true,
-            Errormsg:
-              data.message || "Login successful. OTP has been sent.",
+            Errormsg: data.message || "Login successful. OTP has been sent.",
           });
         } catch (error) {
+          let message = DEFAULT_ERROR_MSG;
+
           if (error instanceof AxiosError) {
-            set({
-              isloading: false,
-              isError: true,
-              issuccess: false,
-              Errormsg:
-                error.response?.data?.message || DEFAULT_ERROR_MSG,
-            });
-          } else {
-            set({
-              isloading: false,
-              isError: true,
-              issuccess: false,
-              Errormsg: DEFAULT_ERROR_MSG,
-            });
+            message = error.response?.data?.message || DEFAULT_ERROR_MSG;
           }
+
+          set({
+            isloading: false,
+            isError: true,
+            issuccess: false,
+            Errormsg: message,
+          });
         }
       },
 
-      // VERIFY OTP
       verifyOtp: async (reqdata) => {
         set({
           isloading: true,
@@ -91,62 +87,32 @@ export const useLoginStore = create<Loginstore>()(
 
         try {
           const response = await Api.post("/user/verify-otp", reqdata);
-
-          const data = response.data;
-
-          console.log("XOGTA KA SOO BAXDAY VERIFY-OTP:", data);
-
-          const token =
-            data?.access_token ||
-            data?.data?.access_token ||
-            data?.data?.Accesstoken ||
-            data?.Accesstoken ||
-            data?.token ||
-            "";
-
-          const rToken =
-            data?.refresh_token ||
-            data?.data?.refresh_token ||
-            data?.data?.Refeshtoken ||
-            data?.Refeshtoken ||
-            data?.refreshToken ||
-            "";
-
-          const userData =
-            data?.user ||
-            data?.data?.user ||
-            null;
+          const data: IotpResponse = response.data;
 
           set({
             isloading: false,
             isError: false,
             Errormsg: "",
-            issuccess: true,
-            Accesstoken: token,
-            Refeshtoken: rToken,
-            user: userData,
+            Accesstoken: data.access_token,
+            Refeshtoken: data.refresh_token,
+            user: data.user,
           });
         } catch (error) {
+          let message = DEFAULT_ERROR_MSG;
+
           if (error instanceof AxiosError) {
-            set({
-              isloading: false,
-              isError: true,
-              issuccess: false,
-              Errormsg:
-                error.response?.data?.message || DEFAULT_ERROR_MSG,
-            });
-          } else {
-            set({
-              isloading: false,
-              isError: true,
-              issuccess: false,
-              Errormsg: DEFAULT_ERROR_MSG,
-            });
+            message = error.response?.data?.message || DEFAULT_ERROR_MSG;
           }
+
+          set({
+            isloading: false,
+            isError: true,
+            issuccess: false,
+            Errormsg: message,
+          });
         }
       },
 
-      // WHO AM I
       WhoAMI: async () => {
         set({
           isloading: true,
@@ -157,17 +123,29 @@ export const useLoginStore = create<Loginstore>()(
 
         try {
           const response = await Api.get("/user/whoami");
+          const data: IwhoamiResponse = response.data;
 
-          const data = response.data?.data || response.data;
+          if (!data.Is_success) {
+            set({
+              isloading: false,
+              isError: true,
+              Errormsg: data.message || "Failed to get user data",
+              issuccess: false,
+            });
+
+            return;
+          }
 
           set({
             isloading: false,
             isError: false,
             Errormsg: "",
             issuccess: true,
-            user: data,
+            user: data.data,
           });
         } catch (error) {
+          let message = DEFAULT_ERROR_MSG;
+
           if (error instanceof AxiosError) {
             if (error.response?.status === 401) {
               set({
@@ -177,21 +155,15 @@ export const useLoginStore = create<Loginstore>()(
               });
             }
 
-            set({
-              isloading: false,
-              isError: true,
-              issuccess: false,
-              Errormsg:
-                error.response?.data?.message || DEFAULT_ERROR_MSG,
-            });
-          } else {
-            set({
-              isloading: false,
-              isError: true,
-              issuccess: false,
-              Errormsg: DEFAULT_ERROR_MSG,
-            });
+            message = error.response?.data?.message || DEFAULT_ERROR_MSG;
           }
+
+          set({
+            isloading: false,
+            isError: true,
+            issuccess: false,
+            Errormsg: message,
+          });
         }
       },
     }),

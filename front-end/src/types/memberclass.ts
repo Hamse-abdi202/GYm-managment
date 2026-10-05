@@ -55,3 +55,38 @@ export interface Imemberclassrequist {
     class_shift_id: number;
     is_active:      boolean;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+interface MemberClassReportParams {
+  full_name?: string;
+  phone_number?: string;
+  email?: string;
+  address?: string;
+  gender?: string;
+  status?: string;
+  member_plan_id?: number;
+  trainer_id?: number;
+  start_date?: string;
+  end_date?: string;
+  is_active?: boolean;
+  page?: number;
+  page_size?: number;
+}

@@ -1,114 +1,124 @@
+import { ComponentHeader } from "@/component/utils/componentheader";
+import { AlertDestructive } from "@/component/utils/Errorcomponents";
+import Spiner from "@/component/utils/spineer";
 import { useTrainerStore } from "@/store/treainer";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import type { Itrainerrequist } from "@/types/trianer";
 
-const Createtrainer = () => {
-  const { CreateTrainer, isLoading, isError, errorMessage, isSuccess } =
-    useTrainerStore();
+export const Createtrainer = () => {
+  const {
+    CreateTrainer,
+    trainers,
+    isLoading,
+    isError,
+    errorMessage,
+    isSuccess,
+  } = useTrainerStore();
 
-  const [formData, setFormData] = useState({
-    fullname: "",
-    phonenumber: "",
-    email: "",
-    address: "",
-    specialty: "",
-  });
+  const [fullname, setFullname] = useState("");
+  const [phonenumber, setPhonenumber] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const [specialty, setSpecialty] = useState("");
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const HandlerTrainer = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    await CreateTrainer(formData);
-
-    setFormData({
-      fullname: "",
-      phonenumber: "",
-      email: "",
-      address: "",
-      specialty: "",
-    });
+    const data:Itrainerrequist={
+      address,
+      fullname,
+      phonenumber,
+      email,
+      specialty,
+    }
+    CreateTrainer(data)
   };
+//   useEffect(()=>{
+// // Createtrainer()
+//   },[Createtrainer])
 
   return (
-    <div className="max-w-xl p-6">
-      <h2 className="mb-6 text-2xl font-bold">
-        Create Trainer
-      </h2>
+    <div className="min-h-screen bg-neutral-950 p-6 text-white">
+      <ComponentHeader
+        title="Create New Trainer"
+        btntext="Back"
+        description="Add a new trainer by entering their personal information, contact details, and specialty."
+        to="/dashboard/trainers"
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          name="fullname"
-          value={formData.fullname}
-          onChange={handleChange}
-          placeholder="Full Name"
-          className="w-full rounded-lg border p-3"
-          required
+      {isLoading ? (
+        <Spiner />
+      ) : isError ? (
+        <AlertDestructive
+          ErrorTitle="Error"
+          ErrorDescription={errorMessage}
         />
+      ) : (
+        <div className="mx-auto mt-6 max-w-3xl rounded-xl border border-neutral-800 bg-neutral-950 p-6">
+          <form
+            onSubmit={HandlerTrainer}
+            className="grid grid-cols-1 gap-5 md:grid-cols-2"
+          >
+            <div className="space-y-2">
+              <Label className="text-white">Full Name</Label>
 
-        <input
-          name="phonenumber"
-          value={formData.phonenumber}
-          onChange={handleChange}
-          placeholder="Phone Number"
-          className="w-full rounded-lg border p-3"
-          required
-        />
+              <Input
+                value={fullname}
+                onChange={(e) => setFullname(e.target.value)}
+                placeholder="Enter full name"
+                className="border-neutral-800 bg-neutral-900 text-white placeholder:text-neutral-500"
+              />
+            </div>
 
-        <input
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          placeholder="Email"
-          className="w-full rounded-lg border p-3"
-          required
-        />
+            <div className="space-y-2">
+              <Label className="text-white">Phone Number</Label>
 
-        <input
-          name="address"
-          value={formData.address}
-          onChange={handleChange}
-          placeholder="Address"
-          className="w-full rounded-lg border p-3"
-          required
-        />
+              <Input
+                value={phonenumber}
+                onChange={(e) => setPhonenumber(e.target.value)}
+                placeholder="Enter phone number"
+              />
+            </div>
 
-        <input
-          name="specialty"
-          value={formData.specialty}
-          onChange={handleChange}
-          placeholder="Specialty"
-          className="w-full rounded-lg border p-3"
-          required
-        />
+            <div className="space-y-2">
+              <Label className="text-white">Email</Label>
 
-        {isError && (
-          <p className="text-sm text-red-500">
-            {errorMessage}
-          </p>
-        )}
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter email"
+              />
+            </div>
 
-        {isSuccess && (
-          <p className="text-sm text-green-500">
-            Trainer created successfully
-          </p>
-        )}
+            <div className="space-y-2">
+              <Label className="text-white">Address</Label>
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full rounded-lg bg-black px-4 py-3 text-white disabled:opacity-50"
-        >
-          {isLoading ? "Creating..." : "Create Trainer"}
-        </button>
-      </form>
+              <Input
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Enter address"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-white">Specialty</Label>
+
+              <Input
+                value={specialty}
+                onChange={(e) => setSpecialty(e.target.value)}
+                placeholder="Enter specialty"
+              />
+            </div>
+
+            <div className="flex items-end md:col-span-2">
+              <Button type="submit">Create Trainer</Button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

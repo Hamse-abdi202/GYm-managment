@@ -9,12 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 
 const AcceptPayment = () => {
   const navigate = useNavigate();
@@ -30,6 +31,8 @@ const AcceptPayment = () => {
   const [monthlyFeeId, setMonthlyFeeId] = useState("");
   const [paidAmount, setPaidAmount] = useState("");
   const [discountAmount, setDiscountAmount] = useState("");
+
+  const unpaidFees = monthlyFees.filter((fee) => !fee.is_paid);
 
   const selectedFee = monthlyFees.find(
     (fee) => fee.id === Number(monthlyFeeId)
@@ -97,31 +100,56 @@ const AcceptPayment = () => {
         <div className="space-y-5 rounded-xl border border-neutral-800 bg-black p-6">
           <div className="space-y-2">
             <label className="text-sm font-medium text-white">
-              Monthly Fee
+              Search Member
             </label>
 
-            <Select
-              value={monthlyFeeId}
-              onValueChange={setMonthlyFeeId}
+            <Combobox
+              items={unpaidFees}
+              value={selectedFee}
+              onValueChange={(fee) => {
+                setMonthlyFeeId(fee ? String(fee.id) : "");
+              }}
+              itemToStringLabel={(fee) =>
+                fee?.member?.full_name ?? ""
+              }
             >
-              <SelectTrigger className="h-10 border-neutral-800 bg-neutral-950 text-white">
-                <SelectValue placeholder="Select monthly fee" />
-              </SelectTrigger>
+              <ComboboxInput
+                placeholder="Search member by name..."
+                className="h-10 border-neutral-800 bg-neutral-950 text-white placeholder:text-neutral-600"
+              />
 
-              <SelectContent className="border-neutral-800 bg-black text-white">
-                {monthlyFees
-                  .filter((fee) => !fee.is_paid)
-                  .map((fee) => (
-                    <SelectItem
+              <ComboboxContent className="border-neutral-800 bg-black text-white">
+                <ComboboxEmpty className="text-neutral-400">
+                  No unpaid monthly fee found.
+                </ComboboxEmpty>
+
+                <ComboboxList>
+                  {(fee) => (
+                    <ComboboxItem
                       key={fee.id}
-                      value={String(fee.id)}
+                      value={fee}
                       className="text-white focus:bg-blue-600 focus:text-white"
                     >
-                      {fee.member?.full_name} - {fee.month}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
+                      <div className="flex w-full flex-col">
+                        <span className="font-medium">
+                          {fee.member?.full_name}
+                        </span>
+
+                        <span className="text-xs text-neutral-400">
+                          {fee.member?.phone_number ?? "No phone"} ·{" "}
+                          {fee.member?.email ?? "No email"}
+                        </span>
+
+                        <span className="text-xs text-neutral-500">
+                          {fee.month} · Remaining: $
+                          {fee.remaining_balance.toFixed(2)}
+                        </span>
+                      </div>
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
           </div>
 
           {selectedFee && (

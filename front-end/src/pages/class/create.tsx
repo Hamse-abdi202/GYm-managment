@@ -13,15 +13,26 @@ import {
 } from "@/components/ui/table";
 
 import { useClassStore } from "@/store/classstore";
+import Classespopover from "@/component/utils/popover/classpop";
 
 const ListClasses = () => {
+  const columns = [
+    "#",
+    "Class Name",
+    "Start Time",
+    "End Time",
+    "Trainer",
+    "Status",
+    "Options",
+  ];
+
   const navigate = useNavigate();
 
   const {
     classes,
     isLoading,
     isError,
-    errorMessage,
+    Errormsg,
     Listclasses,
   } = useClassStore();
 
@@ -30,42 +41,33 @@ const ListClasses = () => {
   }, [Listclasses]);
 
   useEffect(() => {
-    if (isError && errorMessage) {
-      toast.error(errorMessage);
+    if (isError && Errormsg) {
+      toast.error(Errormsg);
     }
-  }, [isError, errorMessage]);
+  }, [isError, Errormsg]);
 
   return (
     <div className="min-h-screen bg-neutral-950 p-6 text-white">
       <div className="mx-auto max-w-7xl">
-
-        {/* Header */}
         <div className="mb-6 flex items-center justify-between">
-
           <div>
-            <h1 className="text-2xl font-bold">
-              Classes
-            </h1>
+            <h1 className="text-2xl font-bold">Classes</h1>
 
             <p className="mt-1 text-sm text-neutral-400">
               Manage gym classes and assigned trainers.
             </p>
           </div>
 
-          {/* Create Button */}
           <button
-  onClick={() => navigate("/dashboard/CreateClass")}
-  className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:bg-neutral-200"
->
-  <Plus className="h-4 w-4" />
-  Create Class
-</button>
-
+            onClick={() => navigate("/dashboard/CreateClass")}
+            className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:bg-neutral-200"
+          >
+            <Plus className="h-4 w-4" />
+            Create Class
+          </button>
         </div>
 
-        {/* Table */}
         <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900">
-
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
               <Loader2 className="h-8 w-8 animate-spin text-neutral-400" />
@@ -83,60 +85,28 @@ const ListClasses = () => {
           ) : (
             <div className="overflow-x-auto">
               <Table>
-
-                {/* Header */}
                 <TableHeader>
                   <TableRow className="border-neutral-800 hover:bg-transparent">
-
-                    <TableHead className="text-neutral-400">
-                      #
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Class Name
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Day
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Start Time
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      End Time
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Trainer
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Status
-                    </TableHead>
-
+                    {columns.map((column) => (
+                      <TableHead key={column}>
+                        {column}
+                      </TableHead>
+                    ))}
                   </TableRow>
                 </TableHeader>
 
-                {/* Body */}
                 <TableBody>
                   {classes.map((item, index) => (
                     <TableRow
                       key={item.id}
                       className="border-neutral-800 hover:bg-neutral-800/50"
                     >
-
                       <TableCell className="font-medium">
                         {index + 1}
                       </TableCell>
 
                       <TableCell className="font-medium">
                         {item.name}
-                      </TableCell>
-
-                      <TableCell>
-                        {item.day}
                       </TableCell>
 
                       <TableCell>
@@ -151,7 +121,6 @@ const ListClasses = () => {
                         {item.trainer?.fullname || "No trainer"}
                       </TableCell>
 
-                      {/* Status */}
                       <TableCell>
                         <span
                           className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
@@ -160,20 +129,19 @@ const ListClasses = () => {
                               : "bg-red-500/10 text-red-400"
                           }`}
                         >
-                          {item.Isactive
-                            ? "Active"
-                            : "Inactive"}
+                          {item.Isactive ? "Active" : "Inactive"}
                         </span>
                       </TableCell>
 
+                      <TableCell>
+                        <Classespopover classes={item} />
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
-
               </Table>
             </div>
           )}
-
         </div>
       </div>
     </div>

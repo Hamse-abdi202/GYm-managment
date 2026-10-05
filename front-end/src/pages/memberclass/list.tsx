@@ -13,9 +13,20 @@ import {
 } from "@/components/ui/table";
 
 import { useMemberClassStore } from "@/store/memberclass";
+import Memberclasspop from "@/component/utils/popover/memberclass";
 
 const ListMemberClasses = () => {
   const navigate = useNavigate();
+  const columns = [
+  "Member",
+  "Phone",
+  "Class",
+  "Start Time",
+  "End Time",
+  "Trainer",
+    "Status",
+  "Options"
+];
 
   const {
     memberclasses,
@@ -51,10 +62,8 @@ const ListMemberClasses = () => {
             </p>
           </div>
 
-          {/* Create Button */}
           <button
             onClick={() =>
-            //   navigate("/dashboard/memberclasses/create")
               navigate("/dashboard/CreateMemberClass")
             }
             className="flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-medium text-black transition hover:bg-neutral-200"
@@ -64,7 +73,6 @@ const ListMemberClasses = () => {
           </button>
         </div>
 
-        {/* Table */}
         <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900">
 
           {isLoading ? (
@@ -85,59 +93,20 @@ const ListMemberClasses = () => {
             <div className="overflow-x-auto">
               <Table>
 
-                {/* Header */}
                 <TableHeader>
-                  <TableRow className="border-neutral-800 hover:bg-transparent">
-
-                    <TableHead className="text-neutral-400">
-                      #
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Member
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Phone
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Class
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Day
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Start Time
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      End Time
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Trainer
-                    </TableHead>
-
-                    <TableHead className="text-neutral-400">
-                      Status
-                    </TableHead>
-
-                  </TableRow>
+                      {
+                        columns.map((clscols) => (
+                          <TableHead key={clscols}>{clscols}</TableHead>
+                        ))
+                  }
                 </TableHeader>
 
-                {/* Body */}
                 <TableBody>
                   {memberclasses.map((item, index) => (
                     <TableRow
-                      key={item.id}
                       className="border-neutral-800 hover:bg-neutral-800/50"
                     >
-                      <TableCell className="font-medium">
-                        {index + 1}
-                      </TableCell>
+                      
 
                       <TableCell className="font-medium">
                         {item.member?.full_name || "No member"}
@@ -151,9 +120,7 @@ const ListMemberClasses = () => {
                         {item.classshift?.name || "No class"}
                       </TableCell>
 
-                      <TableCell>
-                        {item.classshift?.day || "-"}
-                      </TableCell>
+                     
 
                       <TableCell>
                         {item.classshift?.start_time || "-"}
@@ -180,6 +147,9 @@ const ListMemberClasses = () => {
                             ? "Active"
                             : "Inactive"}
                         </span>
+                      </TableCell>
+                      <TableCell>
+                        <Memberclasspop member={item}/>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -9,17 +9,19 @@ import {
 } from "@/components/ui/select";
 
 import { useMemberStore } from "@/store/member_store";
+import { useMemberPlanStore } from "@/store/memberplanstore";
 
 const Membersselect = ({
   setMemberId,}: {setMemberId: React.Dispatch<React.SetStateAction<string>>;}) => {
   const {
     getMembers,
-    members,
+    members
+
   } = useMemberStore();
 
   useEffect(() => {
     getMembers();
-  }, [getMembers]);
+  }, [getMembers]); 
 
   return (
     <div>

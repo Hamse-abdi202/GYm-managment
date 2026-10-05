@@ -1,13 +1,14 @@
 import { create } from "zustand";
 import { Api } from "@/lib/api";
 import type {
-  Imemberclassres,
   memclass,
   Imemberclassrequist,
 } from "@/types/memberclass";
+import { AxiosError } from "axios";
 
 interface MemberClassStore {
   memberclasses: memclass[];
+  report: memclass[];
 
   isLoading: boolean;
   isError: boolean;
@@ -16,18 +17,21 @@ interface MemberClassStore {
   errorMessage: string;
   successMessage: string;
 
-  ListMemberClasses: () => Promise<void>;
+  ListMemberClasses: () => void;
 
-  createMemberClass: (data: Imemberclassrequist) => Promise<boolean>;
+  createMemberClass: (data: Imemberclassrequist) => void;
 
-  deleteMemberClass: (id: number) => Promise<boolean>;
-  deactivateMemberClass: (id: number) => Promise<boolean>;
-  clearMessages: () => void;
+  deleteMemberClass: (id: string) => void;
+
+  deactivateMemberClass: (id: string) => void;
+
+  activateMemberClass: (id: string) => void;
 }
 
-export const useMemberClassStore =
-  create<MemberClassStore>((set) => ({
+export const useMemberClassStore = create<MemberClassStore>(
+  (set) => ({
     memberclasses: [],
+    report: [],
 
     isLoading: false,
     isError: false,
@@ -35,19 +39,17 @@ export const useMemberClassStore =
 
     errorMessage: "",
     successMessage: "",
+
     ListMemberClasses: async () => {
       set({
         isLoading: true,
         isError: false,
+        isSuccess: false,
         errorMessage: "",
       });
 
       try {
-        const response =
-          await Api.get<Imemberclassres>(
-            "/member-class/list"
-          );
-
+        const response = await Api.get( "/member-class/list");
         set({
           memberclasses: response.data.data || [],
           isLoading: false,
@@ -65,12 +67,7 @@ export const useMemberClassStore =
       }
     },
 
-    // =========================
-    // CREATE
-    // =========================
-    createMemberClass: async (
-      data: Imemberclassrequist
-    ) => {
+    createMemberClass: async (data) => {
       set({
         isLoading: true,
         isError: false,
@@ -80,55 +77,39 @@ export const useMemberClassStore =
       });
 
       try {
-        const response = await Api.post(
-          "/member-class/create",
-          data
-        );
+        const response = await Api.post("/member-class/create", data);
 
-        const newMemberClass =
-          response.data.data;
+        const newMemberClass = response.data.data;
 
         set((state) => ({
           memberclasses: [
             ...state.memberclasses,
             newMemberClass,
           ],
-
           isLoading: false,
           isSuccess: true,
-
           successMessage:
             response.data.message ||
             "Member assigned to class successfully",
         }));
-
-        return true;
       } catch (error: any) {
         set({
           isLoading: false,
           isError: true,
           isSuccess: false,
-
           errorMessage:
             error?.response?.data?.message ||
             "Failed to assign member to class",
         });
-
-        return false;
       }
     },
 
-    // =========================
-    // DELETE
-    // =========================
-    deleteMemberClass: async (
-      id: number
-    ) => {
+    deleteMemberClass: async (id) => {
       set({
         isLoading: true,
         isError: false,
+        isSuccess: false,
         errorMessage: "",
-        successMessage: "",
       });
 
       try {
@@ -137,97 +118,120 @@ export const useMemberClassStore =
         );
 
         set((state) => ({
-          memberclasses:
-            state.memberclasses.filter(
-              (item) => item.id !== id
-            ),
-
+          memberclasses: state.memberclasses.filter(
+            (item) => item.id.toString() !== id
+          ),
+          report: state.report.filter(
+            (item) => item.id.toString() !== id
+          ),
           isLoading: false,
           isSuccess: true,
-
           successMessage:
-            response.data?.message ||
+            response.data.message ||
             "Member class deleted successfully",
         }));
-
-        return true;
-      } catch (error: any) {
-        set({
-          isLoading: false,
-          isError: true,
-          isSuccess: false,
-
-          errorMessage:
-            error?.response?.data?.message ||
-            "Failed to delete member class",
-        });
-
-        return false;
+      } catch (error) {
+        if (error instanceof AxiosError) {
+          set({
+            isLoading: false,
+            isError: true,
+            isSuccess: false,
+            errorMessage:
+              error.response?.data?.message ||
+              "Failed to delete member class",
+          });
+        }
       }
     },
 
-    // =========================
-    // DEACTIVATE
-    // =========================
-    deactivateMemberClass: async (
-      id: number
-    ) => {
+    deactivateMemberClass: async (id) => {
       set({
         isLoading: true,
         isError: false,
+        isSuccess: false,
         errorMessage: "",
-        successMessage: "",
       });
 
       try {
-        const response = await Api.patch(
+        const response = await Api.put(
           `/member-class/deactivate/${id}`
         );
 
         set((state) => ({
-          memberclasses:
-            state.memberclasses.map((item) =>
-              item.id === id
-                ? {
-                    ...item,
-                    is_active: false,
-                  }
+          memberclasses: state.memberclasses.map(
+            (item) =>
+              item.id.toString() === id
+                ? { ...item, is_active: false }
                 : item
-            ),
-
+          ),
+          report: state.report.map(
+            (item) =>
+              item.id.toString() === id
+                ? { ...item, is_active: false }
+                : item
+          ),
           isLoading: false,
           isSuccess: true,
-
           successMessage:
-            response.data?.message ||
+            response.data.message ||
             "Member class deactivated successfully",
         }));
-
-        return true;
       } catch (error: any) {
         set({
           isLoading: false,
           isError: true,
           isSuccess: false,
-
           errorMessage:
             error?.response?.data?.message ||
             "Failed to deactivate member class",
         });
-
-        return false;
       }
     },
 
-    // =========================
-    // CLEAR MESSAGES
-    // =========================
-    clearMessages: () => {
+    activateMemberClass: async (id) => {
       set({
+        isLoading: true,
         isError: false,
         isSuccess: false,
         errorMessage: "",
         successMessage: "",
       });
+
+      try {
+        const response = await Api.put(
+          `/member-class/activate/${id}`
+        );
+
+        set((state) => ({
+          memberclasses: state.memberclasses.map(
+            (item) =>
+              item.id.toString() === id
+                ? { ...item, is_active: true }
+                : item
+          ),
+          report: state.report.map(
+            (item) =>
+              item.id.toString() === id
+                ? { ...item, is_active: true }
+                : item
+          ),
+          isLoading: false,
+          isSuccess: true,
+          successMessage:
+            response.data.message ||
+            "Member class activated successfully",
+        }));
+      } catch (error) {
+        if(error instanceof AxiosError)
+        set({
+          isLoading: false,
+          isError: true,
+          isSuccess: false,
+          errorMessage:
+            error?.response?.data?.message ||
+            "Failed to activate member class",
+        });
+      }
     },
-  }));
+  })
+);

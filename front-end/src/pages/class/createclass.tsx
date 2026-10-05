@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { useClassStore } from "@/store/classstore";
+import Trainerselect from "@/component/utils/selectors/trainerselect";
 
 const CreateClass = () => {
   const navigate = useNavigate();
@@ -20,10 +21,11 @@ const CreateClass = () => {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [trainerId, setTrainerId] = useState("");
+  const days=["Saturday","Sunday","Monday","Thuesday","Wednesday","Thursday","Friday"]
 
   const handleSubmit = async (
-    e: React.FormEvent
-  ) => {
+
+    e: React.FormEvent) => {
     e.preventDefault();
 
     if (
@@ -84,13 +86,8 @@ const CreateClass = () => {
 
         </div>
 
-        {/* Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 rounded-xl border border-neutral-800 bg-neutral-900 p-6"
-        >
+        <form onSubmit={handleSubmit}>
 
-          {/* Name */}
           <div>
             <label className="mb-2 block text-sm font-medium">
               Class Name
@@ -107,7 +104,6 @@ const CreateClass = () => {
             />
           </div>
 
-          {/* Day */}
           <div>
             <label className="mb-2 block text-sm font-medium">
               Day
@@ -120,41 +116,13 @@ const CreateClass = () => {
               }
               className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white outline-none focus:border-neutral-400"
             >
-              <option value="">
-                Select day
-              </option>
-
-              <option value="Monday">
-                Monday
-              </option>
-
-              <option value="Tuesday">
-                Tuesday
-              </option>
-
-              <option value="Wednesday">
-                Wednesday
-              </option>
-
-              <option value="Thursday">
-                Thursday
-              </option>
-
-              <option value="Friday">
-                Friday
-              </option>
-
-              <option value="Saturday">
-                Saturday
-              </option>
-
-              <option value="Sunday">
-                Sunday
-              </option>
+              {days.map((days)=>(
+                <option key={days}>{days}</option>
+              ))}
+              
             </select>
           </div>
 
-          {/* Time */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 
             <div>
@@ -189,34 +157,18 @@ const CreateClass = () => {
 
           </div>
 
-          {/* Trainer ID */}
+
           <div>
             <label className="mb-2 block text-sm font-medium">
               Trainer ID
             </label>
 
-            <input
-              type="number"
-              min="1"
-              value={trainerId}
-              onChange={(e) =>
-                setTrainerId(e.target.value)
-              }
-              placeholder="Enter trainer ID"
-              className="w-full rounded-lg border border-neutral-700 bg-neutral-950 px-4 py-3 text-sm text-white outline-none placeholder:text-neutral-600 focus:border-neutral-400"
-            />
+         <Trainerselect setTrainerId={setTrainerId} />
           </div>
 
-          {/* Error */}
-          {isError && errorMessage && (
-            <div className="rounded-lg border border-red-900/50 bg-red-950/30 px-4 py-3 text-sm text-red-400">
-              {errorMessage}
-            </div>
-          )}
 
-          {/* Buttons */}
           <div className="flex gap-3">
-
+<br/>
             <button
               type="button"
               onClick={() => navigate("/classes")}

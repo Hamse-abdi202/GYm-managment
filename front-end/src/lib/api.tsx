@@ -1,13 +1,12 @@
-import { useLoginStore } from "@/store/login"; 
-import axios, { AxiosError } from "axios"; 
+  import { useLoginStore } from "@/store/login"; 
+import axios, { AxiosError } from "axios";  
 
-export const Api = axios.create({ 
+export const Api = axios.create ({ 
   baseURL: "http://localhost:9090/Api", 
 }); 
 
 export const DEFAULT_ERROR_MSG = "Something went wrong. Please try again"; 
 
-// 1. Request Interceptor: Halkan ayaa hadda khaldan oo Token-ka ku daraya Request-ka
 Api.interceptors.request.use((config) => { 
   // Waa in higaaddu noqotaa Accesstoken (sida Store-kaaga ugu qoran)
   const accessToken = useLoginStore.getState().Accesstoken; 

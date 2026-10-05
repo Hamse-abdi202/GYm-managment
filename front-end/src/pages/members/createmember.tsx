@@ -6,13 +6,10 @@ import { Button } from "@/components/ui/button";
 import { useMemberStore } from "@/store/member_store";
 import type { Icreatemember } from "@/types/members";
 import { toast } from "sonner";
-import Memplanselect from "../dashbourd/listmemberplan/memplanselect";
-import { useNavigate } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { ComponentHeader } from "@/component/utils/componentheader";
+import Membersselect from "./membersselext";
 
 const Createmember = () => {
-  const navigate = useNavigate();
-
   const [full_name, setfullname] = useState("");
   const [phone_number, setphonenumber] = useState("");
   const [email, setemail] = useState("");
@@ -54,31 +51,20 @@ const Createmember = () => {
     }
 
     if (isSuccess) {
-      // toast.success("Successfully created this member");
+      toast.success("Member created successfully");
     }
   }, [isError, isSuccess]);
 
   return (
     <div className="min-h-screen bg-neutral-950 p-6 text-white">
+      <ComponentHeader
+        title="Create Member"
+        description="Add a new member and manage their personal information, membership plan, and status."
+        btntext="Back"
+        to="/dashboard/members"
+      />
+
       <div className="mx-auto max-w-3xl rounded-xl border border-neutral-800 bg-neutral-950 p-6">
-
-        {/* Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">
-            Create Member
-          </h2>
-
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => navigate(-1)}
-            className="text-white hover:bg-neutral-800 hover:text-white"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back
-          </Button>
-        </div>
-
         <form
           className="grid grid-cols-2 gap-5"
           onSubmit={Handlermember}
@@ -191,9 +177,7 @@ const Createmember = () => {
               Member Plan
             </Label>
 
-            <Memplanselect
-              setmemberplanid={setmemberplanid}
-            />
+            
           </div>
 
           {/* Status */}

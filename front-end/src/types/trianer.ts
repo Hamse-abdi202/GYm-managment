@@ -17,6 +17,15 @@ export interface Itrainer {
 }
 
 
+
+export interface Itrainerdetails {
+    data:       Itrainer;
+    is_success: boolean;
+    message:    string;
+}
+
+
+
 export interface Itrainerrequist{
     fullname:    string;
     phonenumber: string;

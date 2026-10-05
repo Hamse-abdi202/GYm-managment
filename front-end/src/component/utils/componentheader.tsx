@@ -21,7 +21,7 @@ export const ComponentHeader = ({
   const navigate=useNavigate()
   return (
     
-  <div className="header flex items-center justify-between mb-6">
+  <div className="header flex items-center justify-between mb-6 text-white">
     <div className="text">
       <h1 className="tittle texxt-2xl font-bold text-2xl">
         {title}

@@ -37,10 +37,7 @@ import { useLoginStore } from "@/store/login"
 export function NavUser() {
   const { isMobile } = useSidebar()
 
-  const {
-    user,
-    WhoAMI,
-  } = useLoginStore()
+  const {user, WhoAMI,} = useLoginStore()
 
   useEffect(() => {
     WhoAMI()

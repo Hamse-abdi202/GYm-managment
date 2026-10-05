@@ -1,3 +1,4 @@
+import type { memberplan } from "./memberplan";
 
 export interface MemberPlan {
   id: number;
@@ -96,6 +97,69 @@ export interface Data {
   address:        string;
   gender:         string;
   member_plan_id: number;
+}
+
+
+
+export interface Imemerdeleterespon {
+  is_success: boolean;
+  message:    string;
+}
+
+
+
+
+export interface MemberFilterParams {
+  full_name?: string;
+  phone_number?: string;
+  email?: string;
+  address?: string;
+  gender?: string;
+  status?: string;
+  member_plan_id?: number;
+  page?: number;
+  page_size?: number;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+export interface IexprringMemberships {
+  data:       Expirememberships[];
+  is_success: boolean;
+  message:    string;
+}
+
+export interface Expirememberships {
+  id:                  number;
+  full_name:           string;
+  phone_number:        string;
+  email:               string;
+  address:             string;
+  gender:              string;
+  status:              string;
+  member_plan_id:      number;
+  member_plan:          memberplan;
+  membership_end_date: Date;
+  created_at:          Date;
+  updated_at:          Date;
 }
 
 

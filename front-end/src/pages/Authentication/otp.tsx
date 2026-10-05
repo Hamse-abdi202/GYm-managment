@@ -2,147 +2,110 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-
 import { useLoginStore } from "@/store/login";
 import { AlertDestructive } from "@/component/utils/Errorcomponents";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 const OTP = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { verifyOtp, isloading, isError, Errormsg, issuccess } = useLoginStore();
 
-  const {
-    verifyOtp,
-    isloading,
-    isError,
-    Errormsg,
-    issuccess,
-  } = useLoginStore();
-
-  const [email] = useState(
-    location.state?.email || ""
-  );
-
+  const [email] = useState(location.state?.email || "");
   const [code, setCode] = useState("");
+
+  // Wuxuu hubinayaa haddii email-ku jirin inuu dib u celiyo user-ka
+  useEffect(() => {
+    if (!email) {
+      toast.error("Fadlan marka hore geli email-kaaga");
+      // navigate("/login");
+    }
+  }, [email, navigate]);
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!code) {
-      toast.error("Please enter OTP code");
-      return;
+      return toast.error("Fadlan geli code-ka OTP-ga");
     }
 
-    await verifyOtp({
-      email,
-      code,
+    if (code.length < 6) {
+      return toast.error("Code-ku waa inuu ahaadaa 6 rasiid");
+    }
+
+    await verifyOtp({ 
+      email, 
+      code // Haddii backend-ku Number rabo, u beddel: Number(code)
     });
   };
 
   useEffect(() => {
     if (isError) {
-      toast.error(Errormsg || "OTP verification failed");
+      toast.error(Errormsg || "Xaqiijintii OTP-ga way fashilantay");
     }
-
     if (issuccess) {
-      toast.success("OTP verified successfully");
-      navigate("");
+      toast.success("OTP-ga waa la xaqiijiyay!");
+      navigate("/dashboard/Reports");
     }
   }, [isError, issuccess, Errormsg, navigate]);
 
   return (
-    <div className="min-h-screen bg-neutral-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-black flex items-center justify-center px-4">
       <div className="w-full max-w-md">
-
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-neutral-800 bg-neutral-900">
-            <ShieldCheck className="h-6 w-6 text-white" />
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-neutral-800 bg-neutral-900">
+            <ShieldCheck className="h-7 w-7 text-white" />
           </div>
-
-          <h1 className="text-3xl font-bold text-white">
-            Verify OTP
-          </h1>
-
+          <h1 className="text-3xl font-bold text-white">Verify OTP</h1>
           <p className="mt-2 text-sm text-neutral-400">
-            Enter the verification code sent to your email
+            Geli code-ka xaqiijinta ee laguugu soo diray email-kaaga
           </p>
         </div>
 
         {isError && (
           <div className="mb-4">
-            <AlertDestructive
-              ErrorTitle="Verification Failed"
-              ErrorDescription={
-                Errormsg || "Invalid OTP code"
-              }
+            <AlertDestructive 
+              ErrorTitle="Xaqiijintu Waa Fashilantay" 
+              ErrorDescription={Errormsg || "Code-ka aad gelisay ma saxna"} 
             />
           </div>
         )}
 
-        <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-6 shadow-2xl">
-          <form
-            onSubmit={handleVerifyOtp}
-            className="space-y-5"
-          >
-
-            {/* Email - hore ayaa loo soo geliyey */}
-            <div>
-              <label className="mb-2 block text-sm font-medium text-neutral-300">
-                Email
-              </label>
-
-              <div className="rounded-lg border border-neutral-700 bg-neutral-950 px-3 py-3 text-sm text-neutral-400">
-                {email}
-              </div>
-            </div>
-
-            {/* OTP */}
-            <div>
-              <label className="mb-2 block text-sm font-medium text-neutral-300">
-                OTP Code
-              </label>
-
-              <input
-                type="text"
-                value={code}
-                onChange={(e) => {
-                  const value = e.target.value
-                    .replace(/\D/g, "")
-                    .slice(0, 6);
-
-                  setCode(value);
-                }}
-                placeholder="Enter OTP code"
-                maxLength={6}
-                inputMode="numeric"
-                disabled={isloading}
-                className="w-full rounded-lg border border-neutral-700 bg-neutral-950 py-3 px-3 text-center text-lg tracking-[0.5em] text-white outline-none transition placeholder:text-neutral-600 focus:border-white disabled:cursor-not-allowed disabled:opacity-50"
-                required
-              />
-            </div>
-
-            {/* Verify */}
-            <button
-              type="submit"
+        <form onSubmit={handleVerifyOtp} className="rounded-2xl border border-neutral-800 bg-neutral-950 p-6 shadow-2xl">
+          <div className="space-y-3">
+            <Label htmlFor="otp" className="text-sm font-medium text-neutral-300">
+              OTP Code
+            </Label>
+            <Input
+              id="otp"
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="0 0 0 0 0 0"
+              maxLength={6}
+              inputMode="numeric"
               disabled={isloading}
-              className="flex w-full items-center justify-center rounded-lg bg-white py-3 text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isloading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Verifying...
-                </>
-              ) : (
-                "Verify OTP"
-              )}
-            </button>
+              className="h-12 border-neutral-700 bg-black text-center text-lg tracking-[0.5em] text-white placeholder:text-neutral-600 focus-visible:ring-white"
+            />
+          </div>
 
-          </form>
-        </div>
-
-        <p className="mt-6 text-center text-xs text-neutral-600">
-          Gym Management System
-        </p>
-
+          <button
+            type="submit"
+            disabled={isloading}
+            className="mt-6 flex h-12 w-full items-center justify-center rounded-lg bg-white text-sm font-semibold text-black transition hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isloading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Daaqdayaa...
+              </>
+            ) : (
+              "Verify OTP"
+            )}
+          </button>
+        </form>
+        <p className="mt-6 text-center text-xs text-neutral-600">Gym Management System</p>
       </div>
     </div>
   );

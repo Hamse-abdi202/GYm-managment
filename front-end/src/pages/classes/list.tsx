@@ -4,14 +4,8 @@ import React from 'react'
 const Listclass = () => {
   return (
     <div>
-      <ComponentHeader
-      title='claases console'
-      description='here track and manage your classes'
-      to=''
-      btntexy='backj'
+      Lorem ipsum, dolor sit amet consectetur adipisicing elit. Provident beatae culpa eligendi consequatur nesciunt, velit error laborum totam quibusdam optio porro recusandae asperiores natus architecto placeat libero autem aspernatur ratione?
       
-      
-      />
     </div>
   )
 }

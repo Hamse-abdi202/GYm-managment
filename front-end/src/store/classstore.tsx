@@ -1,5 +1,6 @@
-import { Api } from "@/lib/api";
-import type { Iclass, Iclasscreate } from "@/types/class";
+import { Api, DEFAULT_ERROR_MSG } from "@/lib/api";
+import type { Iclass, Iclasscreate, Iclassdetials, Iclassreponse } from "@/types/class";
+import { AxiosError } from "axios";
 import { create } from "zustand";
 
 
@@ -9,15 +10,15 @@ interface ClassStore {
   isLoading:boolean;
   isError:boolean;
   isSuccess:boolean;
-
-  errorMessage: string;
+  Errormsg: string;
   successMessage: string;
+  classdetails:Iclassdetials;
 
   Listclasses: () => void;
   createClass: (data: Iclasscreate) => void;
   deleteClass: (id: number) => void;
   deactivateClass: (id: number) =>void ;
-
+  Getclassdeatils:(id:string)=>void;
   clearMessages: () => void;
 }
 
@@ -28,15 +29,17 @@ export const useClassStore = create<ClassStore>((set) => ({
   isError: false,
   isSuccess: false,
 
-  errorMessage: "",
+  Errormsg: "",
   successMessage: "",
+  //@ts-expect-error
+  classdetails:"",
 
   
   Listclasses: async () => {
     set({
       isLoading: true,
       isError: false,
-      errorMessage: "",
+      Errormsg: "",
     });
 
     try {
@@ -51,7 +54,7 @@ export const useClassStore = create<ClassStore>((set) => ({
       set({
         isLoading: false,
         isError: true,
-        errorMessage:
+        Errormsg:
           error?.response?.data?.message ||
           "Failed to fetch classes",
       });
@@ -64,7 +67,7 @@ export const useClassStore = create<ClassStore>((set) => ({
       isLoading: true,
       isError: false,
       isSuccess: false,
-      errorMessage: "",
+      Errormsg: "",
       successMessage: "",
     });
 
@@ -91,7 +94,7 @@ export const useClassStore = create<ClassStore>((set) => ({
         isError: true,
         isSuccess: false,
 
-        errorMessage:
+        Errormsg:
           error?.response?.data?.message ||
           "Failed to create class",
       });
@@ -100,14 +103,12 @@ export const useClassStore = create<ClassStore>((set) => ({
     }
   },
 
-  // =========================
-  // DELETE CLASS
-  // =========================
+
   deleteClass: async (id: number) => {
     set({
       isLoading: true,
       isError: false,
-      errorMessage: "",
+      Errormsg: "",
     });
 
     try {
@@ -134,7 +135,7 @@ export const useClassStore = create<ClassStore>((set) => ({
         isLoading: false,
         isError: true,
 
-        errorMessage:
+        Errormsg:
           error?.response?.data?.message ||
           "Failed to delete class",
       });
@@ -143,14 +144,12 @@ export const useClassStore = create<ClassStore>((set) => ({
     }
   },
 
-  // =========================
-  // DEACTIVATE CLASS
-  // =========================
+  
   deactivateClass: async (id: number) => {
     set({
       isLoading: true,
       isError: false,
-      errorMessage: "",
+      Errormsg: "",
       successMessage: "",
     });
 
@@ -183,7 +182,7 @@ export const useClassStore = create<ClassStore>((set) => ({
         isLoading: false,
         isError: true,
 
-        errorMessage:
+        Errormsg:
           error?.response?.data?.message ||
           "Failed to deactivate class",
       });
@@ -191,12 +190,42 @@ export const useClassStore = create<ClassStore>((set) => ({
       return false;
     }
   },
-  clearMessages: () => {
-    set({
-      isError: false,
-      isSuccess: false,
-      errorMessage: "",
-      successMessage: "",
-    });
+ 
+  Getclassdeatils:async(id)=>{
+    try {
+      set({
+        isLoading:true,
+        isError:false,
+        Errormsg:""
+      })
+      const response=await Api.get(`/class-shift/list/${id}`)
+      const data:Iclassreponse=response.data
+      if(!data.is_success){
+        set({
+          isLoading:false,
+          isSuccess:false,
+          isError:true,
+          Errormsg:data.message,
+        })
+        return
+      }
+      set({
+        isLoading:false,
+        isError:true,
+        isSuccess:true,
+        classdetails:data.data
+
+      })
+      
+    } catch (error) {
+if(error instanceof AxiosError){
+  set({
+    isLoading:false,
+    isError:true,
+    Errormsg:error?.response?.data?.message || DEFAULT_ERROR_MSG
+
+  })
+}      
+    }
   },
 }));

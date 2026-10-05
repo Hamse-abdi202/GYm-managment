@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { format } from "date-fns";
 import { toast } from "sonner";
 import { Loader2, Plus } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+
 import {
   Dialog,
   DialogContent,
@@ -10,41 +13,29 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
+// Waxaan halkan ku wacaynaa component-kii DatePickerDemo ee ahaa midka saxan
 import { useMonthlyFeeStore } from "@/store/mpuntlyfee";
+import { DatePickerDemo } from "./datepicker";
 
 const GenerateMonthlyFee = () => {
   const [open, setOpen] = useState(false);
-  const [month, setMonth] = useState("");
-  const { generateMonthlyFee, isLoading, isError, errorMsg } =
-    useMonthlyFeeStore();
+  const [date, setDate] = useState<Date>();
 
-  const months = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
+  const {
+    generateMonthlyFee,
+    isLoading,
+    isError,
+    errorMsg,
+  } = useMonthlyFeeStore();
 
   const handleGenerate = async () => {
-    if (!month) {
-      toast.error("Please select a month");
+    if (!date) {
+      toast.error("Please select a date");
       return;
     }
+
+    const month = format(date, "MMMM");
 
     await generateMonthlyFee({
       month,
@@ -52,7 +43,8 @@ const GenerateMonthlyFee = () => {
 
     if (useMonthlyFeeStore.getState().isSuccess) {
       toast.success("Monthly fees generated successfully");
-      setMonth("");
+
+      setDate(undefined);
       setOpen(false);
     }
   };
@@ -64,6 +56,7 @@ const GenerateMonthlyFee = () => {
           <h1 className="text-2xl font-semibold text-white">
             Monthly Fees
           </h1>
+
           <p className="mt-1 text-sm text-neutral-400">
             Generate monthly fees for gym members.
           </p>
@@ -72,14 +65,17 @@ const GenerateMonthlyFee = () => {
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="bg-blue-600 text-white hover:bg-blue-700">
-              <Plus className="mr-2 h-4 w-4" /> Generate Monthly Fee
+              <Plus className="mr-2 h-4 w-4" />
+              Generate Monthly Fee
             </Button>
           </DialogTrigger>
+
           <DialogContent className="border-neutral-800 bg-black text-white sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="text-lg text-white">
                 Generate Monthly Fee
               </DialogTitle>
+
               <DialogDescription className="text-neutral-400">
                 Generate monthly fees for all members.
               </DialogDescription>
@@ -88,40 +84,39 @@ const GenerateMonthlyFee = () => {
             <div className="space-y-5">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-white">
-                  Select Month
+                  Select Date
                 </label>
-                <Select value={month} onValueChange={setMonth}>
-                  <SelectTrigger className="h-10 border-neutral-800 bg-black text-white">
-                    <SelectValue placeholder="Select month" />
-                  </SelectTrigger>
-                  <SelectContent className="border-neutral-800 bg-black text-white">
-                    {months.map((month) => (
-                      <SelectItem
-                        key={month}
-                        value={month}
-                        className="text-white focus:bg-blue-600 focus:text-white"
-                      >
-                        {month}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+
+                {/* Halkan waxaan ku beddelnay badankii Popover-ka ahaa koodkii DatePickerDemo */}
+                <DatePickerDemo date={date} setDate={setDate} />
               </div>
+
+              {date && (
+                <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3">
+                  <p className="text-xs text-neutral-500">
+                    Selected Month
+                  </p>
+
+                  <p className="mt-1 text-sm font-medium text-white">
+                    {format(date, "MMMM")}
+                  </p>
+                </div>
+              )}
 
               {isError && (
                 <p className="text-sm text-red-400">
                   {errorMsg}
-                </                p>
+                </p>
               )}
 
               <Button
                 onClick={handleGenerate}
-                disabled={isLoading}
+                disabled={isLoading || !date}
                 className="w-full bg-blue-600 text-white hover:bg-blue-700"
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Generating...
                   </>
                 ) : (

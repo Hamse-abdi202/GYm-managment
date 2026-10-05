@@ -28,3 +28,18 @@ export interface MonthlyFeeResponse {
 export interface GenerateMonthlyFeeRequest {
   month: string;
 }
+
+
+
+
+export interface MonthlyFeeFilterRequest {
+  member_id?: number;
+  full_name?: string;
+  month?: string;
+  is_paid?: boolean;
+  min_amount?: number;
+  max_amount?: number;
+  has_remaining?: boolean;
+  page?: number;
+  page_size?: number;
+}

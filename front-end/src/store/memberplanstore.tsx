@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import { AxiosError } from "axios";
-import { Api } from "@/lib/api";
+import { Api, DEFAULT_ERROR_MSG } from "@/lib/api";
 
 import type {
   Imemberplanresponse,
   memberplan,
   Imemberplanreq,
+  Idetails,
+  Imemberplandetails,
 } from "@/types/memberplan";
 
 interface MemberPlanStore {
@@ -15,10 +17,11 @@ interface MemberPlanStore {
   isError: boolean;
   errorMessage: string;
   isSuccess: boolean;
+  Details:Idetails | null
 
-  ListMemberPlans: () =>void;
+  ListMemberPlans: () => void;
   CreateMemberPlan: (data: Imemberplanreq) => void;
-  ClearError: () => void;
+  Getmemberplandetails: (id: string)=> void;
 }
 
 export const useMemberPlanStore = create<MemberPlanStore>((set) => ({
@@ -28,8 +31,8 @@ export const useMemberPlanStore = create<MemberPlanStore>((set) => ({
   isError: false,
   errorMessage: "",
   isSuccess: false,
+  Details:null,
 
-  // LIST MEMBER PLANS
   ListMemberPlans: async () => {
     set({
       isLoading: true,
@@ -39,7 +42,7 @@ export const useMemberPlanStore = create<MemberPlanStore>((set) => ({
     });
 
     try {
-      const response = await Api.get("/memberplan/list");
+      const response = await Api.get("/member-plan/list");
 
       const data: Imemberplanresponse = response.data;
 
@@ -48,9 +51,8 @@ export const useMemberPlanStore = create<MemberPlanStore>((set) => ({
           isLoading: false,
           isError: true,
           isSuccess: false,
-          errorMessage:
-            data.message || "Failed to retrieve member plans",
-        });
+          errorMessage: data.message || DEFAULT_ERROR_MSG,
+        }); 
         return;
       }
 
@@ -62,21 +64,17 @@ export const useMemberPlanStore = create<MemberPlanStore>((set) => ({
         errorMessage: "",
       });
     } catch (error) {
-      const err = error as AxiosError<any>;
-
+if(error instanceof AxiosError)
       set({
         memberplans: [],
         isLoading: false,
         isError: true,
         isSuccess: false,
-        errorMessage:
-          err.response?.data?.message ||
-          "Failed to retrieve member plans",
+        errorMessage:error.response?.data?.message || DEFAULT_ERROR_MSG
       });
     }
   },
 
-  // CREATE MEMBER PLAN
   CreateMemberPlan: async (data) => {
     set({
       isLoading: true,
@@ -86,50 +84,60 @@ export const useMemberPlanStore = create<MemberPlanStore>((set) => ({
     });
 
     try {
-      const response = await Api.post("/member-plan/create",data);
-
-      if (!response.data.is_success) {
-        set({
-          isLoading: false,
-          isError: true,
-          isSuccess: false,
-          errorMessage:
-            response.data.message ||
-            "Failed to create member plan",
-        });
-        return;
-      }
+      const response = await Api.post("/member-plan/create", data);
 
       set({
         isLoading: false,
         isError: false,
-        isSuccess: true,
+        isSuccess: false,
         errorMessage: "",
       });
 
-      await useMemberPlanStore
-        .getState()
-        .ListMemberPlans();
     } catch (error) {
-      const err = error as AxiosError<any>;
-
+if(error instanceof AxiosError)
       set({
         isLoading: false,
         isError: true,
         isSuccess: false,
-        errorMessage:
-          err.response?.data?.message ||
-          "Failed to create member plan",
+        errorMessage:error.response?.data?.message ||DEFAULT_ERROR_MSG
+      });
+    }
+  },
+  Getmemberplandetails:async(id)=> {
+   try {
+     set({
+       isLoading: true,
+       isSuccess: false,
+       isError:false,
+     })
+     const response = await Api.get(`/member-plan/list/${id}`,);
+     const data: Imemberplandetails = response.data
+     if (!data.is_success) {
+       set({
+         isLoading: false,
+         isError: true,
+         errorMessage:data.message
+       })
+       return
+     }
+     set({
+       isLoading: false,
+       isSuccess: true,
+       Details:data.data,
+     })
+     
+
+    } catch (error) {
+if(error instanceof AxiosError)
+      set({
+        isLoading: false,
+        isError: true,
+        isSuccess: false,
+        errorMessage:error.response?.data?.message ||DEFAULT_ERROR_MSG
       });
     }
   },
 
-  // CLEAR ERROR
-  ClearError: () => {
-    set({
-      isError: false,
-      errorMessage: "",
-      isSuccess: false,
-    });
-  },
-}));
+
+}
+));

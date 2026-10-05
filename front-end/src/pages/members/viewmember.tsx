@@ -1,4 +1,7 @@
 import React, { useEffect } from "react";
+// import {dayjs} from "dayjs"
+import dayjs from "dayjs";
+
 import {
   Table,
   TableBody,
@@ -8,8 +11,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
 import { useParams } from "react-router-dom";
+
 import { useMemberStore } from "@/store/member_store";
+
+import { ComponentHeader } from "@/component/utils/componentheader";
+import Spiner from "@/component/utils/spineer";
 
 const ViewMember = () => {
   const { id } = useParams();
@@ -21,75 +29,69 @@ const ViewMember = () => {
     isLoading,
   } = useMemberStore();
 
-  const colums = [
-    "full_name",
-    "phone_number",
-    "email",
-    "address",
-    "gender",
-    "status",
-    "member_plan",
-    "created_at",
-    "updated_at",
+  const colums = ["Full Name","Phone Number","Email","Address","Gender","Status","Member Plan","Created At","Updated At",
   ];
 
   useEffect(() => {
-    // Waxaan u darnay shuruud ah inuu ID-gu san noqon qoraal "undefined" ah
-    if (id && id !== "undefined") {
+    if (id) {
       getmemberdetail(id);
     }
-  }, [id, getmemberdetail]);
+  }, [getmemberdetail, id]);
 
   if (isLoading) {
-    return <div className="p-6 text-white text-center">Loading...</div>;
+    return <Spiner />;
   }
 
   if (errorMsg) {
-    return <div className="p-6 text-red-500 text-center font-semibold">{errorMsg}</div>;
+    return (
+      <div className="p-6 text-red-500 text-white">
+        {errorMsg}
+      </div>
+    );
   }
-
-  // XALKA .MAP: Haddii detials uu yahay hal Object, waxaan u beddeleynaa Array si uu .map u shaqeeyo
-  const memberDataArray = Array.isArray(detials) 
-    ? detials 
-    : detials 
-      ? [detials] 
-      : [];
 
   return (
     <div className="p-6">
-      <Table>
+      <ComponentHeader
+        title="Member Details"
+        btntext="Back"
+        to="/dashbourd/members"
+        description="View member detail"
+      />
+
+      <Table className="text-white">
         <TableCaption>Member Details</TableCaption>
 
         <TableHeader>
           <TableRow>
-            {colums.map((cls) => (
-              <TableHead key={cls} className="capitalize">
-                {cls.replaceAll("_", " ")}
-              </TableHead>
+            {colums.map((column) => (
+              <TableHead key={column}>{column}</TableHead>
             ))}
           </TableRow>
         </TableHeader>
 
         <TableBody>
-          {/* Halkan waxaan ku isticmaalaynaa array-gii aan kor ku hubinnay */}
-          {memberDataArray.map((details) => (
-            <TableRow key={details.id || (details as any)._id}>
-              {colums.map((cls) => (
-                <TableCell key={cls}>
-                  {/* Dhammaan halkan waxaa loo beddelay details sidii aad u doonaysay */}
-                  {cls === "full_name" && details.full_name}
-                  {cls === "phone_number" && details.phone_number}
-                  {cls === "email" && details.email}
-                  {cls === "address" && details.address}
-                  {cls === "gender" && details.gender}
-                  {cls === "status" && details.status}
-                  {cls === "member_plan" && details.member_plan?.name}
-                  {cls === "created_at" && details.created_at}
-                  {cls === "updated_at" && details.updated_at}
-                </TableCell>
-              ))}
+          {detials ? (
+            <TableRow className="text-white">
+              <TableCell>{detials.full_name}</TableCell>
+              <TableCell>{detials.phone_number}</TableCell>
+              <TableCell>{detials.email}</TableCell>
+              <TableCell>{detials.address}</TableCell>
+              <TableCell>{detials.gender}</TableCell>
+              <TableCell>{detials.status}</TableCell>
+              <TableCell>
+                {detials.member_plan?.name || "-"}
+              </TableCell>
+              <TableCell>{dayjs(detials.created_at).format('DD/MM/YYYY HH:mm')}
+
+              </TableCell>
+              <TableCell>{dayjs(detials.updated_at).format('DD/MM/YYY HH:mm')}</TableCell>
             </TableRow>
-          ))}
+          ) : (
+            <TableRow>
+             
+            </TableRow>
+          )}
         </TableBody>
       </Table>
     </div>

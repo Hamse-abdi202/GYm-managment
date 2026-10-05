@@ -91,7 +91,6 @@ const CreateMemberClass = () => {
             <Label className="text-white">
               Member ID
             </Label>
-            {/* <Classselect setClassShiftId={memberId}/> */}
             <Membersselect setMemberId={setMemberId} />
             
            </div>
@@ -159,9 +158,8 @@ const CreateMemberClass = () => {
 
             <Button
               type="submit"
-              disabled={isLoading}
-              className="bg-blue-600 hover:bg-blue-700"
-            >
+              disabled={isLoading}>
+              Submit
               
             </Button>
           </div>

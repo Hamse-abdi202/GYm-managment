@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CreditCard, Loader2, Plus } from "lucide-react";
+import { CiSearch } from "react-icons/ci";
 
 import {
   Table,
@@ -15,9 +16,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import { useMonthlyFeeStore } from "@/store/mpuntlyfee";
+import MountlyfeeFilter from "./filtermounltyfe";
 
 const MonthlyFee = () => {
   const navigate = useNavigate();
+  const [search, setSearch] = useState("");
 
   const {
     monthlyFees,
@@ -25,6 +28,8 @@ const MonthlyFee = () => {
     isError,
     errorMsg,
     getMonthlyFees,
+    mountlyfeefilrter,
+    Filters,
   } = useMonthlyFeeStore();
 
   const columns = [
@@ -41,6 +46,17 @@ const MonthlyFee = () => {
     getMonthlyFees();
   }, [getMonthlyFees]);
 
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearch(value);
+
+    Filters({
+      ...mountlyfeefilrter,
+      full_name: value,
+      page: 1,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-black p-6 text-white">
       <div className="mb-6 flex items-center justify-between">
@@ -48,7 +64,6 @@ const MonthlyFee = () => {
           <h1 className="text-2xl font-semibold tracking-tight">
             Monthly Fees
           </h1>
-
           <p className="mt-1 text-sm text-neutral-400">
             List of member monthly fees
           </p>
@@ -73,6 +88,21 @@ const MonthlyFee = () => {
         </div>
       </div>
 
+      {/* Sifeeynta iyo raadinta oo midigta loo raray */}
+      <div className="mb-6 flex justify-end gap-2">
+        <div className="flex h-9 w-full max-w-xs items-center gap-2 rounded-lg border border-neutral-800 bg-neutral-900/50 px-3 transition focus-within:border-neutral-700">
+          <CiSearch className="h-4 w-4 text-neutral-500" />
+          <input
+            type="text"
+            placeholder="Search by name..."
+            value={search}
+            onChange={handleSearchChange}
+            className="w-full bg-transparent text-xs text-white placeholder:text-neutral-500 focus:outline-none"
+          />
+        </div>
+        <MountlyfeeFilter/>
+      </div>
+
       <div className="overflow-hidden rounded-xl border border-neutral-800 bg-black">
         {isLoading ? (
           <div className="flex min-h-[300px] items-center justify-center text-sm text-neutral-400">
@@ -88,10 +118,7 @@ const MonthlyFee = () => {
             <TableHeader>
               <TableRow className="border-neutral-800 hover:bg-transparent">
                 {columns.map((column) => (
-                  <TableHead
-                    key={column}
-                    className="h-12 text-neutral-400"
-                  >
+                  <TableHead key={column} className="h-12 text-neutral-400">
                     {column}
                   </TableHead>
                 ))}
@@ -119,7 +146,6 @@ const MonthlyFee = () => {
                         <p className="font-medium text-white">
                           {fee.member?.full_name}
                         </p>
-
                         <p className="mt-1 text-xs text-neutral-500">
                           {fee.member?.phone_number}
                         </p>

@@ -17,8 +17,27 @@ export interface memberplan {
 
 
 export interface Imemberplanreq{
-name:        string;
+ name:        string;
+ price:       number;
+ duration:    number;
+ description: string;
+}
+
+
+
+export interface Imemberplandetails {
+    data:       Idetails;
+    is_success: boolean;
+    message:    string;
+}
+
+export interface Idetails {
+    id:          number;
+    name:        string;
     price:       number;
     duration:    number;
     description: string;
+    status:      boolean;
+    created_at:  number;
+    updated_at:  number;
 }
